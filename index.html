@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>不安や悩みはありませんか？</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 배경 효과 */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: #a1c4fd;
+            border-radius: 50%;
+            filter: blur(120px);
+            top: 50px;
+            left: 50px;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: #fbc2eb;
+            border-radius: 50%;
+            filter: blur(120px);
+            bottom: 50px;
+            right: 50px;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        p.top-text {
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 300px;
+            height: 80px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            resize: none;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 8px 15px;
+            border-radius: 10px;
+            border: none;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #posts {
+            margin-top: 30px;
+        }
+
+        .post {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(10px);
+            width: 300px;
+            margin: 10px auto;
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+            text-align: left;
+            z-index: 1;
+            animation: slideFadeIn 0.6s ease-out;
+        }
+
+        .time {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .like-btn {
+            background: #ff4d6d;
+            margin-top: 10px;
+        }
+
+        .delete-btn {
+            background: red;
+            margin-left: 5px;
+        }
+
+        @keyframes slideFadeIn {
+            0% {
+                transform: translateX(-100px);
+                opacity: 0;
+                filter: blur(5px);
+            }
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+                filter: blur(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>不安や悩みはありませんか？</h1>
+    <p class="top-text">悩みや不安を持っていない方はいません。ご自由にお書きください。</p>
+
+    <textarea id="text" placeholder="悩みや不安をお書きください"></textarea><br>
+    <button onclick="addPost()">入力</button>
+
+    <div id="posts"></div>
+
+    <script>
+        let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+        function savePosts() {
+            localStorage.setItem("posts", JSON.stringify(posts));
+        }
+
+        function renderPosts() {
+            let container = document.getElementById("posts");
+            container.innerHTML = "";
+
+            posts.forEach((post, index) => {
+                let div = document.createElement("div");
+                div.className = "post";
+
+                let content = document.createElement("p");
+                content.innerText = post.text;
+
+                let time = document.createElement("div");
+                time.className = "time";
+                time.innerText = post.date;
+
+                let likeBtn = document.createElement("button");
+                likeBtn.className = "like-btn";
+                likeBtn.innerText = "❤️ " + post.likes;
+
+                likeBtn.onclick = function() {
+                    post.likes++;
+                    savePosts();
+                    renderPosts();
+                };
+
+                let delBtn = document.createElement("button");
+                delBtn.className = "delete-btn";
+                delBtn.innerText = "削除";
+
+                delBtn.onclick = function() {
+                    posts.splice(index, 1);
+                    savePosts();
+                    renderPosts();
+                };
+
+                div.appendChild(time);
+                div.appendChild(content);
+                div.appendChild(likeBtn);
+                div.appendChild(delBtn);
+
+                container.appendChild(div);
+            });
+        }
+
+        function addPost() {
+            let text = document.getElementById("text").value;
+            if (text.trim() === "") return;
+
+            let now = new Date();
+            let date = now.getFullYear() + "/" +
+                       (now.getMonth()+1) + "/" +
+                       now.getDate() + " " +
+                       now.getHours() + ":" +
+                       String(now.getMinutes()).padStart(2, '0');
+
+            posts.push({
+                text: text,
+                date: date,
+                likes: 0
+            });
+
+            savePosts();
+            renderPosts();
+
+            document.getElementById("text").value = "";
+        }
+
+        renderPosts();
+    </script>
+
+</body>
+</html>
